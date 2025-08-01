@@ -1,0 +1,25 @@
+# PostgreSQL Official image kullan
+FROM postgres:15-alpine
+
+# Environment variables (override edilebilir)
+ENV POSTGRES_DB=koc_daily
+ENV POSTGRES_USER=postgres
+ENV POSTGRES_PASSWORD=password123
+ENV PGDATA=/var/lib/postgresql/data/pgdata
+
+# Custom configuration dosyası (opsiyonel)
+# COPY postgresql.conf /etc/postgresql/postgresql.conf
+# COPY pg_hba.conf /etc/postgresql/pg_hba.conf
+
+# Init script'leri (veritabanı ilk kurulumda çalışır)
+COPY init-scripts/ /docker-entrypoint-initdb.d/
+
+# Port expose et
+EXPOSE 5432
+
+# Volume tanımla (data persistence için)
+VOLUME ["/var/lib/postgresql/data1"]
+
+# Health check ekle
+HEALTHCHECK --interval=30s --timeout=10s --retries=3 \
+    CMD pg_isready -U $POSTGRES_USER -d $POSTGRES_DB || exit 1
